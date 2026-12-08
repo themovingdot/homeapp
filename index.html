@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>The Moving Dot — Home</title>
+<style>
+:root{--bg:#0b0d12;--card:#141821;--edge:#262c39;--ink:#eef1f6;--mute:#8b94a6;--a:#22d3ee;--ok:#34d399;--warn:#fbbf24}
+@media (prefers-color-scheme:light){:root{--bg:#eef1f6;--card:#fff;--edge:#d9dee8;--ink:#10141c;--mute:#566074;--a:#0891b2;--ok:#059669;--warn:#b45309}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:20px 24px 8px}
+h1{font-size:20px;margin:0}h1 span{color:var(--a)}
+#q{margin-left:auto;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--card);color:var(--ink);font:inherit}
+.note{padding:0 24px;color:var(--mute);font-size:12.5px}
+section{padding:6px 24px 4px}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+a.c{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;transition:.15s}
+a.c:hover{border-color:var(--a);transform:translateY(-1px)}
+.n{font-weight:650;display:flex;gap:8px;align-items:center}
+.d{color:var(--mute);font-size:12.5px;margin:3px 0 6px}
+.u{font-size:11.5px;color:var(--a);overflow-wrap:anywhere}
+.tag{font-size:10px;border-radius:6px;padding:0 6px;border:1px solid var(--edge);color:var(--mute);font-weight:500}
+.tag.chk{color:var(--warn);border-color:var(--warn)}
+footer{padding:20px 24px 30px;color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>The Moving Dot <span>/ Home</span></h1>
+  <input id="q" type="search" placeholder="Search servers…  (press /)" autocomplete="off">
+</header>
+<div class="note">All links open behind Cloudflare Access. <span class="tag chk">to confirm</span> = hostname not yet verified against DNS — edit the list in this file.</div>
+<main id="main"></main>
+<footer>Protected by Cloudflare Access · home.themovingdot.app</footer>
+<script>
+// ---- EDIT HERE: one line per service. v:1 = verified hostname, v:0 = to confirm ----
+const S = [
+ ["Fleet & Monitoring","Fleet Status","Live CPU/memory/jobs of every computer","https://fleet-status.themovingdot.app",0],
+ ["Fleet & Monitoring","Fleet Status (mini)","Compact widget view","https://fleet-status.themovingdot.app/mini",0],
+ ["Fleet & Monitoring","Session Board","Thread / project status board","https://session-board.themovingdot.app",0],
+ ["Maps & GIS","Map Server","Tile / basemap server","https://map.themovingdot.app",0],
+ ["Maps & GIS","GIS Server","Spatial data & layers","https://gis.themovingdot.app",0],
+ ["Maps & GIS","OSM Server","OpenStreetMap routing / data","https://osm.themovingdot.app",0],
+ ["Traffic Twin","Traffic Twin","Digital twin viewer","https://twin.themovingdot.app",0],
+ ["Traffic Twin","Traffic Twin Admin","Admin console","https://twin-admin.themovingdot.app",0],
+ ["Traffic Twin","Traffic Twin Manager","Job & data manager","https://twin-manager.themovingdot.app",0],
+ ["Surveys & Detection","Makkah ATC Dashboard","Makkah Traffic Survey 2026 (ATC)","https://makkah-atc.themovingdot.com",1],
+ ["Surveys & Detection","Vehicle Deck","Vehicle count / detection","https://vehicledeck.themovingdot.com",1],
+ ["Platform","Cloudflare Dashboard","DNS, Access, Workers","https://dash.cloudflare.com",1],
+ ["Platform","Cloudflare Zero Trust","Access policies & tunnels","https://one.dash.cloudflare.com",1],
+ ["Platform","Netlify","Deploys","https://app.netlify.com",1],
+ ["Platform","Supabase","Databases","https://supabase.com/dashboard",1]
+];
+// -----------------------------------------------------------------------------------
+const main=document.getElementById("main"),q=document.getElementById("q");
+function render(f){
+  main.replaceChildren();
+  const cats=[...new Set(S.map(s=>s[0]))];
+  for(const c of cats){
+    const items=S.filter(s=>s[0]===c&&(s[1]+s[2]+s[3]).toLowerCase().includes(f));
+    if(!items.length)continue;
+    const sec=document.createElement("section"),h=document.createElement("h2"),g=document.createElement("div");
+    h.textContent=c;g.className="grid";
+    for(const [,n,d,u,v] of items){
+      const a=document.createElement("a");a.className="c";a.href=u;a.target="_blank";a.rel="noopener";
+      const t=document.createElement("div");t.className="n";t.append(n);
+      if(!v){const k=document.createElement("span");k.className="tag chk";k.textContent="to confirm";t.append(k)}
+      const dd=document.createElement("div");dd.className="d";dd.textContent=d;
+      const uu=document.createElement("div");uu.className="u";uu.textContent=u.replace("https://","");
+      a.append(t,dd,uu);g.append(a);
+    }
+    sec.append(h,g);main.append(sec);
+  }
+}
+q.addEventListener("input",()=>render(q.value.toLowerCase().trim()));
+addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==q){e.preventDefault();q.focus()}});
+render("");
+</script>
+</body>
+</html>
