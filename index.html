@@ -16,9 +16,15 @@ h1{font-size:20px;margin:0}h1 span{color:var(--a)}
 .note{padding:0 24px;color:var(--mute);font-size:12.5px}
 section{padding:6px 24px 4px}
 h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 a.c{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;transition:.15s}
 a.c:hover{border-color:var(--a);transform:translateY(-1px)}
+a.c{padding:0;overflow:hidden}
+.pv{position:relative;aspect-ratio:16/10;background:var(--edge);border-bottom:1px solid var(--edge);overflow:hidden}
+.pv img.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.pv .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:11.5px;background:linear-gradient(135deg,var(--card),var(--edge))}
+.pv .ph b{font-size:28px;color:var(--a);font-weight:700}
+.body{padding:10px 14px 12px}
 .n{font-weight:650;display:flex;gap:8px;align-items:center}
 .d{color:var(--mute);font-size:12.5px;margin:3px 0 6px}
 .u{font-size:11.5px;color:var(--a);overflow-wrap:anywhere}
@@ -37,9 +43,11 @@ footer{padding:20px 24px 30px;color:var(--mute);font-size:12px}
 <footer>Protected by Cloudflare Access · home.themovingdot.app</footer>
 <script>
 // ---- EDIT HERE: one line per service. v:1 = verified hostname, v:0 = to confirm ----
+// Preview image: previews/<slug>.jpg, where slug = name lowercased, non-letters -> "-" (e.g. "Fleet Status" -> fleet-status.jpg).
+// No file = placeholder with the first letter and hostname.
 const S = [
  ["Fleet & Monitoring","Fleet Status","Live CPU/memory/jobs of every computer","https://fleet-status.hongwei-8a7.workers.dev",1],
- ["Fleet & Monitoring","Fleet Status (mini)","Compact widget view","https://fleet-status.hongwei-8a7.workers.dev/mini",0],
+ ["Fleet & Monitoring","Fleet Status (mini)","Compact widget view","https://fleet-status.hongwei-8a7.workers.dev/mini",1],
  ["Fleet & Monitoring","Session Board","Thread / project status board","https://session-board.hongwei-8a7.workers.dev",1],
  ["Maps & GIS","Map Server","Tile / basemap server","https://map.themovingdot.app",0],
  ["Maps & GIS","GIS Server","Spatial data & layers","https://gis.themovingdot.app",0],
@@ -66,11 +74,19 @@ function render(f){
     h.textContent=c;g.className="grid";
     for(const [,n,d,u,v] of items){
       const a=document.createElement("a");a.className="c";a.href=u;a.target="_blank";a.rel="noopener";
+      const slug=n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),host=new URL(u).hostname.replace(/^www\./,"");
+      const pv=document.createElement("div");pv.className="pv";
+      const ph=document.createElement("div");ph.className="ph";
+      const b=document.createElement("b");b.textContent=n[0];
+      ph.append(b,host);pv.append(ph);
+      const im=document.createElement("img");im.className="shot";im.alt=n+" preview";im.loading="lazy";im.src="previews/"+slug+".jpg";
+      im.onerror=()=>im.remove();pv.append(im);
+      const body=document.createElement("div");body.className="body";
       const t=document.createElement("div");t.className="n";t.append(n);
       if(!v){const k=document.createElement("span");k.className="tag chk";k.textContent="to confirm";t.append(k)}
       const dd=document.createElement("div");dd.className="d";dd.textContent=d;
       const uu=document.createElement("div");uu.className="u";uu.textContent=u.replace("https://","");
-      a.append(t,dd,uu);g.append(a);
+      body.append(t,dd,uu);a.append(pv,body);g.append(a);
     }
     sec.append(h,g);main.append(sec);
   }
