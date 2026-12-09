@@ -19,6 +19,9 @@ h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 a.c{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;transition:.15s}
 a.c:hover{border-color:var(--a);transform:translateY(-1px)}
+.preview{position:relative;aspect-ratio:16/10;display:grid;place-content:center;text-align:center;background:var(--bg);border:1px solid var(--edge);border-radius:8px;overflow:hidden;margin-bottom:10px;color:var(--mute);font-size:11.5px;overflow-wrap:anywhere}
+.preview strong{font-size:36px;color:var(--a)}
+.preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--card)}
 .n{font-weight:650;display:flex;gap:8px;align-items:center}
 .d{color:var(--mute);font-size:12.5px;margin:3px 0 6px}
 .u{font-size:11.5px;color:var(--a);overflow-wrap:anywhere}
@@ -39,7 +42,7 @@ footer{padding:20px 24px 30px;color:var(--mute);font-size:12px}
 // ---- EDIT HERE: one line per service. v:1 = verified hostname, v:0 = to confirm ----
 const S = [
  ["Fleet & Monitoring","Fleet Status","Live CPU/memory/jobs of every computer","https://fleet-status.hongwei-8a7.workers.dev",1],
- ["Fleet & Monitoring","Fleet Status (mini)","Compact widget view","https://fleet-status.hongwei-8a7.workers.dev/mini",0],
+ ["Fleet & Monitoring","Fleet Status (mini)","Compact widget view","https://fleet-status.hongwei-8a7.workers.dev/mini",1],
  ["Fleet & Monitoring","Session Board","Thread / project status board","https://session-board.hongwei-8a7.workers.dev",1],
  ["Maps & GIS","Map Server","Tile / basemap server","https://map.themovingdot.app",0],
  ["Maps & GIS","GIS Server","Spatial data & layers","https://gis.themovingdot.app",0],
@@ -66,11 +69,20 @@ function render(f){
     h.textContent=c;g.className="grid";
     for(const [,n,d,u,v] of items){
       const a=document.createElement("a");a.className="c";a.href=u;a.target="_blank";a.rel="noopener";
+      const p=document.createElement("div");p.className="preview";p.setAttribute("aria-hidden","true");
+      const letter=document.createElement("strong");letter.textContent=n[0];
+      const host=document.createElement("span");host.textContent=new URL(u).hostname;
+      const img=document.createElement("img");img.alt="";img.hidden=true;
+      img.onload=()=>{img.hidden=false};img.onerror=()=>img.remove();
+      // Slugs use the lowercase card name, with non-alphanumeric runs replaced by hyphens.
+      const slug=n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+      img.src=`previews/${slug}.jpg`;
+      p.append(letter,host,img);
       const t=document.createElement("div");t.className="n";t.append(n);
       if(!v){const k=document.createElement("span");k.className="tag chk";k.textContent="to confirm";t.append(k)}
       const dd=document.createElement("div");dd.className="d";dd.textContent=d;
       const uu=document.createElement("div");uu.className="u";uu.textContent=u.replace("https://","");
-      a.append(t,dd,uu);g.append(a);
+      a.append(p,t,dd,uu);g.append(a);
     }
     sec.append(h,g);main.append(sec);
   }
