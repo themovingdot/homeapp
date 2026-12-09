@@ -1,9 +1,0 @@
-{
-  // Static launcher served as Worker static assets (Workers Builds).
-  "name": "homeapp",
-  "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" },
-  // Only reachable via home.themovingdot.app (behind Cloudflare Access), not the public workers.dev URL.
-  "workers_dev": false,
-  "routes": [{ "pattern": "home.themovingdot.app", "custom_domain": true }]
-}
