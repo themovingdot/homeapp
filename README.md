@@ -1,7 +1,8 @@
 # homeapp — home.themovingdot.app
 
-Single-page launcher listing every Moving Dot server (fleet, map/GIS, Traffic Twin, surveys, platform).
-Edit the `S` list at the top of the script in `index.html`; `v:1` = verified hostname, `v:0` = to confirm.
+Single-page launcher: site list on the left, the chosen site opens on the right (home view = preview grid).
+Edit the `S` list at the top of the script in `index.html`: `[group, name, description, url, verified, embed]`.
+`embed:1` opens the site inside the page; `embed:0` (site sends `frame-ancestors 'none'` / X-Frame-Options) shows its preview with an Open button instead.
 
 Deploy: Cloudflare Pages (static, no build) → custom domain `home.themovingdot.app`,
 then protect with a Cloudflare Access (Zero Trust) application on that hostname.
