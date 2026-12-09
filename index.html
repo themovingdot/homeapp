@@ -86,6 +86,7 @@ a.c:hover{border-color:var(--a);transform:translateY(-1px)}
   <div class="bar">
     <button id="toggle" type="button" title="Show or hide the list">☰</button>
     <span id="title"></span><span id="host"></span>
+    <span id="hint" class="note" hidden>Blank page? →</span>
     <button id="reload" type="button" hidden>Reload</button>
     <a id="newtab" class="btn" target="_blank" rel="noopener" hidden>Open in new tab ↗</a>
   </div>
@@ -94,26 +95,60 @@ a.c:hover{border-color:var(--a);transform:translateY(-1px)}
 <script>
 // ---- EDIT HERE: one line per service ----
 // [group, name, description, url, verified, embed]
-//   verified: 1 = hostname checked, 0 = to confirm
+// Source of truth: sites actually deployed on Netlify, Cloudflare Workers and Vercel (pulled 2026-12-09).
+//   verified: 1 = live deployment, 0 = to confirm
 //   embed:    1 = open inside this page, 0 = the site forbids being shown inside another page,
 //             so show its preview with an "Open" button instead
 // Preview image: previews/<slug>.jpg, slug = name lowercased, non-letters -> "-" (e.g. "Fleet Status" -> fleet-status.jpg).
 const S = [
- ["Fleet & Monitoring","Fleet Status","Live CPU/memory/jobs of every computer","https://fleet-status.hongwei-8a7.workers.dev",1,0],
- ["Fleet & Monitoring","Fleet Status (mini)","Compact widget view","https://fleet-status.hongwei-8a7.workers.dev/mini",1,0],
- ["Fleet & Monitoring","Session Board","Thread / project status board","https://session-board.hongwei-8a7.workers.dev",1,0],
- ["Maps & GIS","Map Server","Tile / basemap server","https://map.themovingdot.app",0,1],
- ["Maps & GIS","GIS Server","Spatial data & layers","https://gis.themovingdot.app",0,1],
- ["Maps & GIS","OSM Server","OpenStreetMap routing / data","https://osm.themovingdot.app",0,1],
- ["Traffic Twin","Traffic Twin","Digital twin viewer","https://twin.themovingdot.app",0,1],
- ["Traffic Twin","Traffic Twin Admin","Admin console","https://twin-admin.themovingdot.app",0,1],
- ["Traffic Twin","Traffic Twin Manager","Job & data manager","https://twin-manager.themovingdot.app",0,1],
- ["Surveys & Detection","Makkah ATC Dashboard","Makkah Traffic Survey 2026 (ATC)","https://makkah-atc.themovingdot.com",1,0],
- ["Surveys & Detection","Vehicle Deck","Vehicle count / detection","https://vehicledeck.themovingdot.com",0,0],
- ["Platform","Cloudflare Dashboard","DNS, Access, Workers","https://dash.cloudflare.com",1,0],
- ["Platform","Cloudflare Zero Trust","Access policies & tunnels","https://one.dash.cloudflare.com",1,0],
- ["Platform","Netlify","Deploys","https://app.netlify.com",1,0],
- ["Platform","Supabase","Databases","https://supabase.com/dashboard",1,0]
+ ["Fleet & Monitoring", "Fleet Status", "Live CPU/memory/jobs of every computer", "https://fleet-status.hongwei-8a7.workers.dev", 1, 0],
+ ["Fleet & Monitoring", "Fleet Status (mini)", "Compact widget view", "https://fleet-status.hongwei-8a7.workers.dev/mini", 1, 0],
+ ["Fleet & Monitoring", "Session Board", "Claude thread / project status board", "https://session-board.hongwei-8a7.workers.dev", 1, 0],
+ ["Makkah", "Makkah ATC Dashboard", "Traffic Survey 2026 (ATC)", "https://makkah-atc.themovingdot.com", 1, 0],
+ ["Makkah", "Makkah HHI Review", "Household interview review", "https://makkah-hhi-review.themovingdot.com", 1, 1],
+ ["Makkah", "Makkah TMC Review", "Problematic-area TMC review", "https://makkan-problematic-area-tmc.themovingdot.com", 1, 1],
+ ["Makkah", "Makkah PT Survey", "Public transport survey", "https://makkah-pt.themovingdot.com", 1, 1],
+ ["Makkah", "Makkah Park & Ride Survey", "Park-and-ride survey", "https://makkah-park-and-ride.themovingdot.com", 1, 1],
+ ["Makkah", "Makkah Hotel Visitor Survey", "Hotel visitor survey", "https://makkah-hotel-visitor.themovingdot.com", 1, 1],
+ ["Makkah", "Makkah Special Generator Form", "Special generator form", "https://makkah-special-generator-form.netlify.app", 1, 1],
+ ["Makkah", "Makkah Special Generator Survey", "Special generator survey", "https://makkah-special-generator-survey.netlify.app", 1, 1],
+ ["Makkah", "Makkah Mobility (RCMC)", "Mobility viewer for RCMC", "https://makkah-mobility-rcmc.netlify.app", 1, 1],
+ ["Saudi & GCC", "Riyadh Transit Animation", "Transit network animation", "https://riyadh-transit-animation.themovingdot.com", 1, 1],
+ ["Saudi & GCC", "Riyadh Metro Batch 1", "Metro batch 1 viewer", "https://riyadh-metro-batch1.themovingdot.com", 1, 1],
+ ["Saudi & GCC", "Aseer Junction", "Junction study", "https://aseer-junction.themovingdot.com", 1, 1],
+ ["Saudi & GCC", "Aseer Corridor Priority", "Corridor priority demo", "https://aseer-corridor-priority-demo.netlify.app", 1, 1],
+ ["Saudi & GCC", "QEHQ TMC Dashboard", "TMC traffic dashboard", "https://qehqtmc.themovingdot.com", 1, 1],
+ ["Saudi & GCC", "TGI", "TGI site", "https://tgi.themovingdot.com", 1, 1],
+ ["Saudi & GCC", "UAE Transit", "UAE transit viewer", "https://uaetransit.themovingdot.com", 1, 1],
+ ["Saudi & GCC", "Abu Dhabi TGM Demo", "Trip generation model demo", "https://adtgmdemo.themovingdot.com", 1, 1],
+ ["Saudi & GCC", "Survey Data Explorer", "Abu Dhabi TGM survey dashboard", "https://survey-data-explorer.themovingdot.com", 1, 1],
+ ["Saudi & GCC", "AD Survey", "Abu Dhabi survey", "https://adsurvey.themovingdot.com", 1, 1],
+ ["Saudi & GCC", "GCC HHS Survey", "Household survey form", "https://hhs.themovingdot.com", 1, 1],
+ ["Saudi & GCC", "HHS Admin", "Household survey dashboard", "https://hhsadmin.themovingdot.com", 1, 1],
+ ["Saudi & GCC", "HHS Viewer", "Household survey viewer", "https://hhsviewer.netlify.app", 1, 1],
+ ["UK & West Midlands", "GTFS Explorer TfWM 2026", "GTFS explorer", "https://gtfs-explorer-tfwm-2026.netlify.app", 1, 1],
+ ["UK & West Midlands", "WM Bus Flow", "West Midlands bus flows", "https://wmbusflow.themovingdot.com", 1, 1],
+ ["UK & West Midlands", "Where Is the Rainbow Bus", "Bus tracker", "https://whereistherainbowbus.netlify.app", 1, 1],
+ ["UK & West Midlands", "Time Compare", "Journey time comparison", "https://timecompare.themovingdot.com", 1, 1],
+ ["UK & West Midlands", "One-to-Many Routes", "Routing from one origin", "https://one2many.themovingdot.com", 1, 1],
+ ["UK & West Midlands", "Many-to-Many", "Many-to-many routing", "https://many2many.themovingdot.com", 1, 1],
+ ["UK & West Midlands", "Mismatch Map", "Mismatch map", "https://mismatch.themovingdot.com", 1, 1],
+ ["Tools", "Modelling", "Modelling site", "https://modelling.themovingdot.com", 1, 1],
+ ["Tools", "Tag Navigator", "Tag navigator", "https://tag-navigator.themovingdot.com", 1, 1],
+ ["Tools", "Traffic Count Workspace", "Traffic count workspace", "https://tmd-traffic-count-workspace.netlify.app", 1, 1],
+ ["Tools", "VehDet Review", "Vehicle detection review summary", "https://vehdet-review.themovingdot.com", 1, 1],
+ ["Tools", "A Day in Life", "Life site", "https://life.themovingdot.com", 1, 1],
+ ["Tools", "super-alfajores", "Unnamed Netlify site", "https://super-alfajores-0e844b.netlify.app", 1, 1],
+ ["Personal", "Distance Observer", "", "https://distance-observer.vercel.app", 1, 1],
+ ["Personal", "Infinite Scroll of Now", "", "https://infinite-scroll-of-now.vercel.app", 1, 1],
+ ["Personal", "Waterflow", "", "https://waterflow-two.vercel.app", 1, 1],
+ ["Personal", "Breath", "", "https://breathing-ten.vercel.app", 1, 1],
+ ["Personal", "Present Moment Calibrator", "", "https://present-moment-calibrator.vercel.app", 1, 1],
+ ["Platform", "Cloudflare Dashboard", "DNS, Access, Workers", "https://dash.cloudflare.com", 1, 0],
+ ["Platform", "Cloudflare Zero Trust", "Access policies & tunnels", "https://one.dash.cloudflare.com", 1, 0],
+ ["Platform", "Netlify", "Deploys", "https://app.netlify.com", 1, 0],
+ ["Platform", "Supabase", "Databases", "https://supabase.com/dashboard", 1, 0],
+ ["Platform", "GitHub", "Repositories", "https://github.com/themovingdot", 1, 0]
 ];
 // -----------------------------------------
 
@@ -150,20 +185,20 @@ function mark(){const cur=location.hash.slice(2);for(const a of $("nav").querySe
 
 function bar(i){
   $("title").textContent=i?i.n:"All apps";$("host").textContent=i?i.host:items.length+" services";
-  $("newtab").hidden=!i;$("reload").hidden=!(i&&i.e);if(i)$("newtab").href=i.u;
+  $("newtab").hidden=!i;$("reload").hidden=!(i&&i.e);$("hint").hidden=!(i&&i.e);if(i)$("newtab").href=i.u;
   document.title=(i?i.n+" · ":"")+"The Moving Dot — Home";
 }
 
 function home(){
   bar(null);
   const w=el("div","home",el("h1",null,"The Moving Dot ",el("span",null,"/ Home")),
-    el("div","note","Click a site on the left to open it here. ",el("span","tag chk","to confirm")," = hostname not verified yet."));
+    el("div","note","Click a site on the left to open it here. ↗ = opens in a new tab (that site blocks being shown inside another page)."));
   for(const g of groups){
     const grid=el("div","grid");
     for(const i of items.filter(x=>x.g===g)){
       const a=el("a","c");a.href="#/"+i.slug;
       const t=el("div","n",i.n);if(!i.v)t.append(el("span","tag chk","to confirm"));
-      a.append(preview(i),el("div","body",t,el("div","d",i.d),el("div","u",i.host)));grid.append(a);
+      a.append(preview(i),el("div","body",t,el("div","d",i.d||" "),el("div","u",i.host)));grid.append(a);
     }
     w.append(el("h2",null,g),grid);
   }
@@ -172,7 +207,7 @@ function home(){
 
 function detail(i){
   const open=el("a","open","Open "+i.n+" ↗");open.href=i.u;open.target="_blank";open.rel="noopener";
-  $("stage").replaceChildren(el("div","detail",preview(i),el("h1",null,i.n),el("p",null,i.d+" · "+i.host),open,
+  $("stage").replaceChildren(el("div","detail",preview(i),el("h1",null,i.n),el("p",null,(i.d?i.d+" · ":"")+i.host),open,
     el("div","why","This site doesn't allow being shown inside another page, so it opens in a new tab.")));
 }
 
